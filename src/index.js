@@ -116,10 +116,10 @@ function main() {
             line.draw(group2);
         }
     }
-    for (let i = 1; i< group.children.length; i++) {
+    for (let i = 0; i< group.children.length; i++) {
         makeScribble(group.children[i], 0.1, 2, 0.4, 3);
     }
-    for (let i = 1; i< group2.children.length; i++) {
+    for (let i = 0; i< group2.children.length; i++) {
         makeScribble(group2.children[i], 0.1, 2, 0.4, 3);
     }
 }
