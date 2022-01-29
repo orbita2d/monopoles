@@ -99,7 +99,9 @@ function main() {
     parent.insertChild(index, bounds);
 
     let b = .02 * paper.view.bounds.width;
-    let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+    //let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+    let drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
+    //let drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 250 * RESCALE)
 
     let group = new paper.Group();
     for (let i = 0; i < monopoles.length; i++) {
@@ -143,11 +145,12 @@ function main() {
             line.draw(group2, drawbounds);
         }
     }
+    let lineroughness = 0.1//polydist(0.05, .4, 2);
     for (let i = 0; i < group.children.length; i++) {
-        makeScribble(group.children[i], 0.2, 10, 0.4, 16);
+        makeScribble(group.children[i], lineroughness, 8, 0.4, 16);
     }
     for (let i = 0; i < group2.children.length; i++) {
-        makeScribble(group2.children[i], 0.2, 10, 0.4, 16);
+        makeScribble(group2.children[i], lineroughness, 8, 0.4, 16);
     }
 }
 
@@ -331,8 +334,12 @@ class Flowline {
                 path.strokeWidth = this.strokeWidth * RESCALE;
                 path.remove();
                 group.addChild(path);
-            } else {
-                drawing = false;
+            } else if (drawing) {
+                if (fxrand() < .1) {
+                    drawing = false;
+                } else {
+                    path.add(query);
+                }
             }
         }
     }

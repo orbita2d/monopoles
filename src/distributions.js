@@ -114,6 +114,16 @@ function uniform(a, b) {
 }
 
 /**
+ * Polynomially distributed
+ * @param {number} a min
+ * @param {number} b max
+ * @param {number} e powerscaling
+ */
+function polydist(a, b, e) {
+    return a + fxrand() ** e * (b - a);
+}
+
+/**
  * Sample from A with random number x
  * @param {number} x selection value
  * @param {any[]} A set
