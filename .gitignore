@@ -5,3 +5,4 @@ package.json
 build.sh
 .vscode/
 *.zip
+paper-full.js
