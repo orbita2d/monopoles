@@ -77,10 +77,8 @@ function main() {
         n_charges = 2;
     } else if (n_select < 0.7) {
         n_charges = 3;
-    } else if (n_select < 0.9) {
-        n_charges = 4;
     } else {
-        n_charges = 5;
+        n_charges = 4;
     }
     let monopoles = []
     for (let i = 0; i < n_charges; i++) {
