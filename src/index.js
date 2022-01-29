@@ -15,13 +15,26 @@ function buildCanvas() {
     return canvas;
 }
 
-var downloadAsSVG = function (fileName) {
+function downloadAsSVG(fileName) {
 
     if (!fileName) {
         fileName = "sketch.svg"
     }
     console.log('Exporting SVG, may take a few mins . . .')
     var url = "data:image/svg+xml;utf8," + encodeURIComponent(paper.project.exportSVG({ asString: true, bounds: 'view' }));
+
+    var link = document.createElement("a");
+    link.download = fileName;
+    link.href = url;
+    link.click();
+}
+
+function downloadAsJPEG(fileName) {
+
+    if (!fileName) {
+        fileName = "sketch.jpeg"
+    }
+    var url = document.getElementById('myCanvas').toDataURL()
 
     var link = document.createElement("a");
     link.download = fileName;
@@ -50,32 +63,43 @@ function main() {
     tool.onKeyDown = function (event) {
         if (event.key == 'down') {
             downloadAsSVG()
+        } else if (event.key == 'up') {
+            downloadAsJPEG('literate-carnival-' + fxhash)
         }
     }
     // <\boilerplate>
+
     let field = new SumField([]);
-    const d = 100*RESCALE;
+    const d = 100 * RESCALE;
     let n_charges = 3;
     let monopoles = []
     for (let i = 0; i < n_charges; i++) {
-        let x = -d*(n_charges - 1)/2 + d*i;
-        let q = uniform(fxrand(), -1, 1)
-        let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, uniform(fxrand(), -d, d))));
+        let x = -d * (n_charges - 1) / 2 + d * i;
+        let q = uniform(-1, 1)
+        let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, uniform(-d, d))));
         monopoles.push(p0);
     }
     let exclusion = new paper.Path();
-    let index = exclusion.index;
-    let parent = exclusion.parent;
     exclusion.remove();
     for (let i = 0; i < monopoles.length; i++) {
         field.append(monopoles[i]);
-        exclusion = exclusion.unite(new paper.Path.Circle( monopoles[i].origin, 10*RESCALE), {insert: false});
-        
-        let thing = new paper.Path.Circle( monopoles[i].origin, 10*RESCALE)
+        exclusion = exclusion.unite(new paper.Path.Circle(monopoles[i].origin, 6 * RESCALE), { insert: false });
+
+        let thing = new paper.Path.Circle(monopoles[i].origin, 5 * RESCALE)
         thing.strokeColor = 'black';
+        thing.strokeWidth = 1.2 * RESCALE
         makeScribble(thing)
     }
-    parent.insertChild(index, exclusion);
+    let a = .1 * paper.view.bounds.width;
+    let bounds = new paper.Path.Rectangle(-a, -a, paper.view.bounds.width + 2 * a, paper.view.bounds.height + 2 * a)
+    let index = bounds.index;
+    let parent = bounds.parent;
+    bounds.remove();
+    bounds = bounds.subtract(exclusion, { insert: false });
+    parent.insertChild(index, bounds);
+
+    let b = .02 * paper.view.bounds.width;
+    let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
 
     let group = new paper.Group();
     for (let i = 0; i < monopoles.length; i++) {
@@ -83,15 +107,16 @@ function main() {
         if (monopoles[i].charge < 0) {
             continue;
         }
+        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge));
         let origin = monopoles[i].origin;
-        for (let theta = 0; theta < 2* Math.PI; theta += 0.1) {
-            const r = 10*RESCALE;
-            let q = new paper.Point(r*Math.cos(theta), r*Math.sin(theta))
+        for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
+            const r = 6 * RESCALE;
+            let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
             let line = new Flowline(q.add(origin), field);
             line.count = 1000;
-            line.alpha = 2*direction;
-            line.fill(exclusion)
-            line.draw(group);
+            line.alpha = 1 * direction;
+            line.fill(bounds)
+            line.draw(group, drawbounds);
         }
     }
     let group2 = new paper.Group();
@@ -100,27 +125,29 @@ function main() {
         if (monopoles[i].charge > 0) {
             continue;
         }
+        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge));
         let origin = monopoles[i].origin;
-        for (let theta = 0; theta < 2* Math.PI; theta += 0.1) {
-            const r = 10*RESCALE;
-            let q = new paper.Point(r*Math.cos(theta), r*Math.sin(theta))
-            q= q.add(origin);
-            let hit = group.hitTest(q, {tolerance: 1.2*RESCALE, curves: true});
+        for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
+            const r = 6 * RESCALE;
+            let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
+            q = q.add(origin);
+            let hit = group.hitTest(q, { tolerance: .5 * RESCALE, curves: true });
             if (hit) {
                 continue;
             }
             let line = new Flowline(q, field);
             line.count = 1000;
-            line.alpha = 2*direction;
-            line.fill(exclusion)
-            line.draw(group2);
+            line.alpha = 1 * direction;
+            line.strokeWidth = 1.2;
+            line.fill(bounds)
+            line.draw(group2, drawbounds);
         }
     }
-    for (let i = 0; i< group.children.length; i++) {
-        makeScribble(group.children[i], 0.1, 2, 0.4, 3);
+    for (let i = 0; i < group.children.length; i++) {
+        makeScribble(group.children[i], 0.2, 10, 0.4, 16);
     }
-    for (let i = 0; i< group2.children.length; i++) {
-        makeScribble(group2.children[i], 0.1, 2, 0.4, 3);
+    for (let i = 0; i < group2.children.length; i++) {
+        makeScribble(group2.children[i], 0.2, 10, 0.4, 16);
     }
 }
 
@@ -141,23 +168,23 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
     if (ends == undefined) {
         ends = 0;
     }
-    let index = path.index;
-    let parent = path.parent
-    path.remove();
+    let group = new paper.Group();
     let newpath = new paper.Path()
-    let cutoff = uniform(fxrand(), 0, ends * RESCALE);
+    group.addChild(newpath);
+    let cutoff = uniform(0, ends * RESCALE);
     for (let offset = cutoff; offset < path.length - cutoff; offset += 2 * RESCALE) {
         let q = path.getPointAt(offset);
         let n = path.getNormalAt(offset);
-        let noise = uniform(fxrand(), -1, 1) * noiselevel * RESCALE;
+        let noise = uniform(-1, 1) * noiselevel * RESCALE;
         let p = q.add(n.multiply(noise));
         newpath.add(p);
         if (fxrand() < skipprob) {
-            offset += Math.floor(fxrand() * skipdist * RESCALE);
+            offset += fxrand() * skipdist * RESCALE;
             newpath.strokeWidth = path.strokeWidth;
             newpath.strokeColor = path.strokeColor;
-            parent.insertChild(index, newpath);
             newpath = new paper.Path();
+            group.addChild(newpath);
+            newpath.add(path.getPointAt(offset))
         }
     }
     newpath.strokeWidth = path.strokeWidth;
@@ -165,13 +192,15 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
     if (skipprob < 1E-6) {
         newpath.closed = path.closed;
     }
-    parent.insertChild(index, newpath);
+
+    path.replaceWith(group);
+    return group;
 }
 
 /**
  * ABC for 2D vector fields
  */
- class FlowField {
+class FlowField {
     constructor() { }
     /**
      * 
@@ -231,14 +260,14 @@ class MonopoleField extends FlowField {
     get(p) {
         let delta = p.subtract(this.origin);
         let dist = Math.sqrt(delta.dot(delta));
-        return delta.multiply(this.charge / dist**3);
+        return delta.multiply(this.charge / dist ** 3);
     }
 }
 
 /**
  * @property {paper.Point[]} segments
  */
- class Flowline {
+class Flowline {
     /**
      * 
      * @param {paper.Point} init 
@@ -257,7 +286,7 @@ class MonopoleField extends FlowField {
      * 
      * @param {paper.Path} exclusion 
      */
-    fill(exclusion) {
+    fill(bounds) {
         this.segments = [];
         let point = this.init.clone();
         for (let i = 0; i < this.count; i++) {
@@ -266,12 +295,9 @@ class MonopoleField extends FlowField {
             delta = delta.multiply(1 / dist)
             let deltaP = new paper.Point(delta.x, delta.y);
             let multiplier = 1;
-            if (!point.isInside(paper.view.bounds)) {
-                //return;
-            }
             point = point.add(deltaP.multiply(this.alpha * RESCALE * multiplier));
-            if (exclusion.contains(point)) {
-                let nearestPoint = exclusion.getNearestPoint(point);
+            if (!bounds.contains(point)) {
+                let nearestPoint = bounds.getNearestPoint(point);
                 this.segments.push(nearestPoint)
                 return;
             }
@@ -283,16 +309,31 @@ class MonopoleField extends FlowField {
      * 
      * @param {paper.Group} group 
      */
-    draw(group) {
+    draw(group, bounds) {
         let path;
         path = new paper.Path()
         path.strokeColor = 'black';
         path.strokeWidth = this.strokeWidth * RESCALE;
-        for (let i = 0; i < this.segments.length; i++) {
-            let query = this.segments[i];
-            path.add(query);
-        }
         path.remove();
         group.addChild(path);
+        let drawing = true;
+        for (let i = 0; i < this.segments.length; i++) {
+            /**
+             * @type {paper.Point}
+             */
+            let query = this.segments[i];
+            if (drawing & bounds.contains(query)) {
+                path.add(query);
+            } else if (!drawing & bounds.contains(query)) {
+                drawing = true;
+                path = new paper.Path()
+                path.strokeColor = 'black';
+                path.strokeWidth = this.strokeWidth * RESCALE;
+                path.remove();
+                group.addChild(path);
+            } else {
+                drawing = false;
+            }
+        }
     }
 }

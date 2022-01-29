@@ -105,13 +105,12 @@ function nclamp(x, a, b) {
 }
 
 /**
- * Map [0, 1] normalised random number to [a, b]
- * @param {number} x value to normalise
+ * Map random number in [a, b]
  * @param {number} a min
  * @param {number} b max
  */
-function uniform(x, a, b) {
-    return a + x * (b - a);
+function uniform(a, b) {
+    return a + fxrand() * (b - a);
 }
 
 /**
@@ -144,5 +143,5 @@ function shuffleArray(rand, array) {
  * @param {number} lut Number of steps
  */
 function stagger(x, lut) {
-    return Math.floor(x*lut) / lut;
+    return Math.floor(x * lut) / lut;
 }
