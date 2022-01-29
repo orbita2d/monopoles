@@ -70,11 +70,21 @@ function main() {
     // <\boilerplate>
 
     let field = new SumField([]);
-    const d = 100 * RESCALE;
-    let n_charges = 3;
+    const d = 200 * RESCALE;
+    let n_select = fxrand();
+    let n_charges = 1;
+    if (n_select < 0.1) {
+        n_charges = 2;
+    } else if (n_select < 0.7) {
+        n_charges = 3;
+    } else if (n_select < 0.9) {
+        n_charges = 4;
+    } else {
+        n_charges = 5;
+    }
     let monopoles = []
     for (let i = 0; i < n_charges; i++) {
-        let x = -d * (n_charges - 1) / 2 + d * i;
+        let x = -d / 2 + d * i / (n_charges - 1);
         let q = uniform(-1, 1)
         let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, uniform(-d, d))));
         monopoles.push(p0);
