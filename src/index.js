@@ -106,18 +106,19 @@ function main() {
     bounds = bounds.subtract(exclusion, { insert: false });
     parent.insertChild(index, bounds);
 
-    let b = .02 * paper.view.bounds.width;
-    //let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
-    let drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
+    let b = .03 * paper.view.bounds.width;
+    let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+    //let drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
     //let drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 250 * RESCALE)
 
     let group = new paper.Group();
+    let density = 2;
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
             continue;
         }
-        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge));
+        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge)) / density;
         let origin = monopoles[i].origin;
         for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
             const r = 6 * RESCALE;
@@ -141,7 +142,7 @@ function main() {
             const r = 6 * RESCALE;
             let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
             q = q.add(origin);
-            let hit = group.hitTest(q, { tolerance: .5 * RESCALE, curves: true });
+            let hit = group.hitTest(q, { tolerance: .7 * RESCALE, curves: true });
             if (hit) {
                 continue;
             }
