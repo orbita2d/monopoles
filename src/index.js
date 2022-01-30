@@ -70,7 +70,7 @@ function main() {
     // <\boilerplate>
 
     let field = new SumField([]);
-    const d = 200 * RESCALE;
+    const d = 150 * RESCALE;
     let n_select = fxrand();
     let n_charges = 1;
     if (n_select < 0.1) {
