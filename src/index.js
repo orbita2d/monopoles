@@ -62,7 +62,7 @@ function main() {
     let tool = new paper.Tool();
     tool.onKeyDown = function (event) {
         if (event.key == 'down') {
-            downloadAsSVG()
+            downloadAsSVG('literate-carnival-' + fxhash)
         } else if (event.key == 'up') {
             downloadAsJPEG('literate-carnival-' + fxhash)
         }
@@ -106,23 +106,36 @@ function main() {
     bounds = bounds.subtract(exclusion, { insert: false });
     parent.insertChild(index, bounds);
 
-    let b = .03 * paper.view.bounds.width;
-    let drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
-    //let drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
-    //let drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 250 * RESCALE)
+    let bounds_select = fxrand();
+    let drawbounds;
+    if (bounds_select < 0.5) {
+        let b = uniform(0, .1) * paper.view.bounds.width;
+        drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+    } else if (bounds_select < 0.8) {
+        drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
+    } else {
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 300 * RESCALE)
+    }
 
     let group = new paper.Group();
-    let density = 2;
+    let uniform_density = fxrand() < 0.5;
+    let density = uniform(0.75, 1.5);
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
             continue;
         }
-        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge)) / density;
+        let dtheta = 0.1 / density;
+        if (!uniform_density) {
+            dtheta /= Math.sqrt(monopoles[i].charge + 0.1);
+        }
         let origin = monopoles[i].origin;
         for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
             const r = 6 * RESCALE;
             let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
+            if (group.hitTest(q, { tolerance: 1. * RESCALE, curves: true })) {
+                continue;
+            }
             let line = new Flowline(q.add(origin), field);
             line.count = 1000;
             line.alpha = 1 * direction;
@@ -130,20 +143,21 @@ function main() {
             line.draw(group, drawbounds);
         }
     }
-    let group2 = new paper.Group();
     for (let i = 0; i < monopoles.length; i++) {
         let direction = -1;
         if (monopoles[i].charge > 0) {
             continue;
         }
-        let dtheta = 0.1 / Math.sqrt(Math.abs(monopoles[i].charge));
+        let dtheta = 0.1 / density;
+        if (!uniform_density) {
+            dtheta /= Math.sqrt(monopoles[i].charge + 0.1);
+        }
         let origin = monopoles[i].origin;
         for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
             const r = 6 * RESCALE;
             let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
             q = q.add(origin);
-            let hit = group.hitTest(q, { tolerance: .7 * RESCALE, curves: true });
-            if (hit) {
+            if (group.hitTest(q, { tolerance: 1 * RESCALE, curves: true })) {
                 continue;
             }
             let line = new Flowline(q, field);
@@ -151,15 +165,34 @@ function main() {
             line.alpha = 1 * direction;
             line.strokeWidth = 1.2;
             line.fill(bounds)
-            line.draw(group2, drawbounds);
+            line.draw(group, drawbounds);
         }
     }
-    let lineroughness = 0.1//polydist(0.05, .4, 2);
+
+    for (let i = 0; i < 1000; i++) {
+        let x = uniform(bounds.bounds.left, bounds.bounds.right);
+        let y = uniform(bounds.bounds.top, bounds.bounds.bottom);
+        let q = new paper.Point(x, y);
+        if (drawbounds.contains(q)) {
+            if (group.hitTest(q, { tolerance: 20 * RESCALE, curves: true })) {
+                continue;
+            } else {
+                let line = new Flowline(q, field);
+                line.count = 1000;
+                line.alpha = 1;
+                line.strokeWidth = 1.2;
+                line.fillBoth(bounds)
+                line.draw(group, drawbounds);
+            }
+        }
+    }
+
+    let lineroughness = polydist(0.05, .5, 2);
+    if (fxrand() < 0.1) {
+        lineroughness = 0;
+    }
     for (let i = 0; i < group.children.length; i++) {
         makeScribble(group.children[i], lineroughness, 8, 0.4, 16);
-    }
-    for (let i = 0; i < group2.children.length; i++) {
-        makeScribble(group2.children[i], lineroughness, 8, 0.4, 16);
     }
 }
 
@@ -194,6 +227,7 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
             offset += fxrand() * skipdist * RESCALE;
             newpath.strokeWidth = path.strokeWidth;
             newpath.strokeColor = path.strokeColor;
+            newpath.strokeJoin = 'round';
             newpath = new paper.Path();
             group.addChild(newpath);
             newpath.add(path.getPointAt(offset))
@@ -201,6 +235,7 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
     }
     newpath.strokeWidth = path.strokeWidth;
     newpath.strokeColor = path.strokeColor;
+    newpath.strokeJoin = 'round';
     if (skipprob < 1E-6) {
         newpath.closed = path.closed;
     }
@@ -319,6 +354,43 @@ class Flowline {
 
     /**
      * 
+     * @param {paper.Path} exclusion 
+     */
+    fillBoth(bounds) {
+        this.segments = [];
+        let point = this.init.clone();
+        for (let i = 0; i < this.count; i++) {
+            let delta = this.field.get(point);
+            let dist = Math.sqrt(delta.dot(delta));
+            delta = delta.multiply(1 / dist)
+            let deltaP = new paper.Point(delta.x, delta.y);
+            point = point.add(deltaP.multiply(this.alpha * RESCALE));
+            if (!bounds.contains(point)) {
+                let nearestPoint = bounds.getNearestPoint(point);
+                this.segments.push(nearestPoint)
+                break;
+            }
+            this.segments.push(point)
+        }
+        point = this.init.clone();
+        for (let i = 0; i < this.count; i++) {
+            let delta = this.field.get(point);
+            let dist = Math.sqrt(delta.dot(delta));
+            delta = delta.multiply(1 / dist)
+            let deltaP = new paper.Point(delta.x, delta.y);
+            point = point.add(deltaP.multiply(-this.alpha * RESCALE));
+
+            if (!bounds.contains(point)) {
+                let nearestPoint = bounds.getNearestPoint(point);
+                this.segments.unshift(nearestPoint)
+                break;
+            }
+            this.segments.unshift(point)
+        }
+    }
+
+    /**
+     * 
      * @param {paper.Group} group 
      */
     draw(group, bounds) {
@@ -344,7 +416,7 @@ class Flowline {
                 path.remove();
                 group.addChild(path);
             } else if (drawing) {
-                if (fxrand() < .1) {
+                if (fxrand() < .05) {
                     drawing = false;
                 } else {
                     path.add(query);
