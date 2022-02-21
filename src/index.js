@@ -403,6 +403,7 @@ class Flowline {
         path.strokeWidth = this.strokeWidth * RESCALE;
         path.remove();
         group.addChild(path);
+        let loop = bounds.contains(this.segments[0]) & bounds.contains(this.segments[this.segments.length - 1]);
         let drawing = true;
         for (let i = 0; i < this.segments.length; i++) {
             /**
@@ -418,8 +419,10 @@ class Flowline {
                 path.strokeWidth = this.strokeWidth * RESCALE;
                 path.remove();
                 group.addChild(path);
+            } else if (!paper.view.bounds.contains(query)) {
+                drawing = false;
             } else if (drawing) {
-                if (fxrand() < .05) {
+                if ((fxrand() < .05) & !loop) {
                     drawing = false;
                 } else {
                     path.add(query);
@@ -468,7 +471,7 @@ function buildBackground() {
             let xr = i / raster.width;
             let yr = j / raster.height;
             const eps = 1E-6;
-            let noise = (uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.4 * xr, yr + eps) - perlin.perlin(.4 * xr, yr)) / eps);
+            let noise = (uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.6 * xr, yr + eps) - perlin.perlin(.6 * xr, yr)) / eps);
             let colour = new paper.Color(scheme.background);
             colour = colour.add(noise);
             raster.setPixel(i, j, colour);
