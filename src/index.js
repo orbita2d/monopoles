@@ -447,7 +447,7 @@ function getColourScheme() {
         scheme.background = '#FFF0F0';
         scheme.name = 'pink';
     } else {
-        scheme.background = '#000000';
+        scheme.background = '#080808';
         scheme.ink = '#ffffff';
         scheme.name = 'blackout';
     }
@@ -467,7 +467,8 @@ function buildBackground() {
             // ...set a random color.
             let xr = i / raster.width;
             let yr = j / raster.height;
-            let noise = (uniform(-1, 1) * 0.05 + -Math.abs(perlin.perlin(.33 * xr, yr)) * 0.12 + Math.abs(perlin.perlin(.33 * xr, yr + 0.02)) * 0.12) * Math.sin(xr * Math.PI) * Math.sin(yr * Math.PI)
+            const eps = 1E-6;
+            let noise = (uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.4 * xr, yr + eps) - perlin.perlin(.4 * xr, yr)) / eps);
             let colour = new paper.Color(scheme.background);
             colour = colour.add(noise);
             raster.setPixel(i, j, colour);
