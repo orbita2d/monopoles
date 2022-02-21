@@ -48,16 +48,19 @@ window.onload = main;
  * Start here
  */
 
+let scheme;
 function main() {
     // <boilerplate>
+    scheme = getColourScheme();
     let canvas = buildCanvas();
     paper.setup(canvas);
     /**
      * @type {paper.Rectangle}
      */
-    document.body.style.background = '#FFFAF5';
+    document.body.style.background = scheme.background;
     var background = new paper.Path.Rectangle(paper.view.bounds);
-    background.fillColor = '#FFFAF5';
+    //background.fillColor = scheme.background;
+    buildBackground();
 
     let tool = new paper.Tool();
     tool.onKeyDown = function (event) {
@@ -94,7 +97,7 @@ function main() {
         exclusion = exclusion.unite(new paper.Path.Circle(monopoles[i].origin, 6 * RESCALE), { insert: false });
 
         let thing = new paper.Path.Circle(monopoles[i].origin, 5 * RESCALE)
-        thing.strokeColor = 'black';
+        thing.strokeColor = scheme.ink;
         thing.strokeWidth = 1.2 * RESCALE
         makeScribble(thing)
     }
@@ -112,7 +115,7 @@ function main() {
         let b = uniform(0, .1) * paper.view.bounds.width;
         drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
     } else if (bounds_select < 0.8) {
-        drawbounds = new paper.Path.Circle(paper.view.bounds.center, 250 * RESCALE)
+        drawbounds = new paper.Path.Circle(paper.view.bounds.center, uniform(200, 300) * RESCALE)
     } else {
         drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 300 * RESCALE)
     }
@@ -170,8 +173,8 @@ function main() {
     }
 
     for (let i = 0; i < 1000; i++) {
-        let x = uniform(bounds.bounds.left, bounds.bounds.right);
-        let y = uniform(bounds.bounds.top, bounds.bounds.bottom);
+        let x = uniform(drawbounds.bounds.left, drawbounds.bounds.right);
+        let y = uniform(drawbounds.bounds.top, drawbounds.bounds.bottom);
         let q = new paper.Point(x, y);
         if (drawbounds.contains(q)) {
             if (group.hitTest(q, { tolerance: 20 * RESCALE, curves: true })) {
@@ -396,7 +399,7 @@ class Flowline {
     draw(group, bounds) {
         let path;
         path = new paper.Path()
-        path.strokeColor = 'black';
+        path.strokeColor = scheme.ink;
         path.strokeWidth = this.strokeWidth * RESCALE;
         path.remove();
         group.addChild(path);
@@ -411,7 +414,7 @@ class Flowline {
             } else if (!drawing & bounds.contains(query)) {
                 drawing = true;
                 path = new paper.Path()
-                path.strokeColor = 'black';
+                path.strokeColor = scheme.ink;
                 path.strokeWidth = this.strokeWidth * RESCALE;
                 path.remove();
                 group.addChild(path);
@@ -422,6 +425,52 @@ class Flowline {
                     path.add(query);
                 }
             }
+        }
+    }
+}
+
+class ColourScheme {
+    constructor() {
+        this.background = '#FFFAF5';
+        this.ink = '#000000';
+        this.name = 'white';
+    }
+}
+
+function getColourScheme() {
+    let scheme = new ColourScheme();
+    let bg_select = fxrand();
+    if (bg_select < 0.85) {
+        scheme.background = '#FFFAF5';
+        scheme.name = 'white';
+    } else if (bg_select < 0.97) {
+        scheme.background = '#FFF0F0';
+        scheme.name = 'pink';
+    } else {
+        scheme.background = '#000000';
+        scheme.ink = '#ffffff';
+        scheme.name = 'blackout';
+    }
+    return scheme;
+}
+
+function buildBackground() {
+    // Create an empty raster placed at view center.
+    let raster = new paper.Raster(paper.view.size, paper.view.center);
+    // This shouldn't be needed but clearly a bug in paperjs.
+    raster.position = paper.view.center;
+    raster.size = paper.view.size;
+    // Perlin nosiegen
+    let perlin = new MultiDensityPerlin2D([0, 0, 0, 0, 0, .3, .8, 1.2, .5]);
+    for (let i = 0; i < raster.width; i++) {
+        for (let j = 0; j < raster.height; j++) {
+            // ...set a random color.
+            let xr = i / raster.width;
+            let yr = j / raster.height;
+            let noise = (uniform(-1, 1) * 0.05 + -Math.abs(perlin.perlin(.33 * xr, yr)) * 0.12 + Math.abs(perlin.perlin(.33 * xr, yr + 0.02)) * 0.12) * Math.sin(xr * Math.PI) * Math.sin(yr * Math.PI)
+            let colour = new paper.Color(scheme.background);
+            colour = colour.add(noise);
+            raster.setPixel(i, j, colour);
         }
     }
 }
