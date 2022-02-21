@@ -437,18 +437,34 @@ class ColourScheme {
         this.background = '#FFFAF5';
         this.ink = '#000000';
         this.name = 'white';
+        this.inkname = 'black';
     }
 }
 
 function getColourScheme() {
     let scheme = new ColourScheme();
     let bg_select = fxrand();
+    let ink_select = fxrand();
     if (bg_select < 0.85) {
         scheme.background = '#FFFAF5';
         scheme.name = 'white';
+        if (ink_select < 0.9) {
+            scheme.ink = '#000000';
+            scheme.inkname = 'Black';
+        } else {
+            scheme.ink = '#002147';
+            scheme.inkname = 'Oxford Blue';
+        }
     } else if (bg_select < 0.97) {
         scheme.background = '#FFF0F0';
         scheme.name = 'pink';
+        if (ink_select < 0.9) {
+            scheme.ink = '#000000';
+            scheme.inkname = 'Black';
+        } else {
+            scheme.ink = '#002147';
+            scheme.inkname = 'Oxford Blue';
+        }
     } else {
         scheme.background = '#080808';
         scheme.ink = '#ffffff';
