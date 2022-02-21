@@ -1,3 +1,5 @@
+import fxutils from './utils.js';
+
 let RESCALE = 1;
 
 function buildCanvas() {
@@ -86,8 +88,8 @@ function main() {
     let monopoles = []
     for (let i = 0; i < n_charges; i++) {
         let x = -d / 2 + d * i / (n_charges - 1);
-        let q = uniform(-1, 1)
-        let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, uniform(-d, d))));
+        let q = fxutils.uniform(-1, 1)
+        let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, fxutils.uniform(-d, d))));
         monopoles.push(p0);
     }
     let exclusion = new paper.Path();
@@ -112,17 +114,17 @@ function main() {
     let bounds_select = fxrand();
     let drawbounds;
     if (bounds_select < 0.5) {
-        let b = uniform(0, .1) * paper.view.bounds.width;
+        let b = fxutils.uniform(0, .1) * paper.view.bounds.width;
         drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
     } else if (bounds_select < 0.8) {
-        drawbounds = new paper.Path.Circle(paper.view.bounds.center, uniform(200, 300) * RESCALE)
+        drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.uniform(200, 300) * RESCALE)
     } else {
         drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 300 * RESCALE)
     }
 
     let group = new paper.Group();
     let uniform_density = fxrand() < 0.5;
-    let density = uniform(0.75, 1.5);
+    let density = fxutils.uniform(0.75, 1.5);
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
@@ -173,8 +175,8 @@ function main() {
     }
 
     for (let i = 0; i < 1000; i++) {
-        let x = uniform(drawbounds.bounds.left, drawbounds.bounds.right);
-        let y = uniform(drawbounds.bounds.top, drawbounds.bounds.bottom);
+        let x = fxutils.uniform(drawbounds.bounds.left, drawbounds.bounds.right);
+        let y = fxutils.uniform(drawbounds.bounds.top, drawbounds.bounds.bottom);
         let q = new paper.Point(x, y);
         if (drawbounds.contains(q)) {
             if (group.hitTest(q, { tolerance: 20 * RESCALE, curves: true })) {
@@ -190,7 +192,7 @@ function main() {
         }
     }
 
-    let lineroughness = polydist(0.05, .5, 2);
+    let lineroughness = fxutils.polydist(0.05, .5, 2);
     if (fxrand() < 0.1) {
         lineroughness = 0;
     }
@@ -219,11 +221,11 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
     let group = new paper.Group();
     let newpath = new paper.Path()
     group.addChild(newpath);
-    let cutoff = uniform(0, ends * RESCALE);
+    let cutoff = fxutils.uniform(0, ends * RESCALE);
     for (let offset = cutoff; offset < path.length - cutoff; offset += 2 * RESCALE) {
         let q = path.getPointAt(offset);
         let n = path.getNormalAt(offset);
-        let noise = uniform(-1, 1) * noiselevel * RESCALE;
+        let noise = fxutils.uniform(-1, 1) * noiselevel * RESCALE;
         let p = q.add(n.multiply(noise));
         newpath.add(p);
         if (fxrand() < skipprob) {
@@ -482,14 +484,14 @@ function buildBackground() {
     raster.position = paper.view.center;
     raster.size = paper.view.size;
     // Perlin nosiegen
-    let perlin = new MultiDensityPerlin2D([0, 0, 0, 0, 0, .3, .8, 1.2, .5]);
+    let perlin = new fxutils.perlin.MultiDensityPerlin2D([0, 0, 0, 0, 0, .3, .8, 1.2, .5]);
     for (let i = 0; i < raster.width; i++) {
         for (let j = 0; j < raster.height; j++) {
             // ...set a random color.
             let xr = i / raster.width;
             let yr = j / raster.height;
             const eps = 1E-6;
-            let noise = (uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.6 * xr, yr + eps) - perlin.perlin(.6 * xr, yr)) / eps);
+            let noise = (fxutils.uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.6 * xr, yr + eps) - perlin.perlin(.6 * xr, yr)) / eps);
             let colour = new paper.Color(scheme.background);
             colour = colour.add(noise);
             raster.setPixel(i, j, colour);
