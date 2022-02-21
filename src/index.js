@@ -231,6 +231,7 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
             newpath.strokeWidth = path.strokeWidth;
             newpath.strokeColor = path.strokeColor;
             newpath.strokeJoin = 'round';
+            newpath.strokeCap = 'round';
             newpath = new paper.Path();
             group.addChild(newpath);
             newpath.add(path.getPointAt(offset))
@@ -239,6 +240,7 @@ function makeScribble(path, skipprob, skipdist, noiselevel, ends) {
     newpath.strokeWidth = path.strokeWidth;
     newpath.strokeColor = path.strokeColor;
     newpath.strokeJoin = 'round';
+    newpath.strokeCap = 'round';
     if (skipprob < 1E-6) {
         newpath.closed = path.closed;
     }
