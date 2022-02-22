@@ -53,7 +53,7 @@ function setup() {
         if (event.key == 'down') {
             downloadAsSVG(document.title + '-' + fxhash)
         } else if (event.key == 'up') {
-            downloadAsJPEG(document.titlefxhash)
+            downloadAsJPEG(document.title + '-' + fxhash)
         }
     }
 }
