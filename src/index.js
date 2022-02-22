@@ -5,13 +5,13 @@ let RESCALE = 1;
 function buildCanvas() {
     const document_width = document.documentElement.clientWidth;
     const document_height = document.documentElement.clientHeight;
-    let size = Math.min(document_width, document_height) * 0.95;
+    let size = Math.min(document_width, document_height) * 1;
     let canvas = document.createElement('canvas');
     canvas.id = "myCanvas";
     canvas.width = size;
     canvas.height = size;
-    canvas.style.left = .5 * (document_width - size) + 'px'
-    canvas.style.right = .5 * (document_height - size) + 'px'
+    canvas.style.left = Math.floor(.5 * (document_width - size)) + 'px'
+    canvas.style.right = Math.floor(.5 * (document_height - size)) + 'px'
     RESCALE = size / 600;
     document.body.appendChild(canvas);
     return canvas;
@@ -20,7 +20,7 @@ function buildCanvas() {
 function downloadAsSVG(fileName) {
 
     if (!fileName) {
-        fileName = "sketch.svg"
+        fileName = document.title + '-' + fxhash
     }
     console.log('Exporting SVG, may take a few mins . . .')
     var url = "data:image/svg+xml;utf8," + encodeURIComponent(paper.project.exportSVG({ asString: true, bounds: 'view' }));
@@ -30,11 +30,12 @@ function downloadAsSVG(fileName) {
     link.href = url;
     link.click();
 }
+window.downloadSVG = downloadAsSVG;
 
 function downloadAsJPEG(fileName) {
 
     if (!fileName) {
-        fileName = "sketch.jpeg"
+        fileName = document.title + '-' + fxhash
     }
     var url = document.getElementById('myCanvas').toDataURL()
 
@@ -43,6 +44,7 @@ function downloadAsJPEG(fileName) {
     link.href = url;
     link.click();
 }
+window.downloadJPEG = downloadAsJPEG;
 
 function setup() {
     let canvas = buildCanvas();
@@ -51,9 +53,9 @@ function setup() {
     let tool = new paper.Tool();
     tool.onKeyDown = function (event) {
         if (event.key == 'down') {
-            downloadAsSVG(document.title + '-' + fxhash)
+            downloadAsSVG()
         } else if (event.key == 'up') {
-            downloadAsJPEG(document.title + '-' + fxhash)
+            downloadAsJPEG()
         }
     }
 }
@@ -66,6 +68,8 @@ window.onload = () => { setup(); main() };
 
 let scheme;
 function main() {
+    paper.project.activeLayer.removeChildren();
+    console.log(fxhash);
     scheme = getColourScheme();
     document.body.style.background = scheme.background;
     buildBackground();
@@ -109,13 +113,17 @@ function main() {
 
     let bounds_select = fxrand();
     let drawbounds;
+    let shape = '';
     if (bounds_select < 0.5) {
         let b = fxutils.uniform(0, .1) * paper.view.bounds.width;
         drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+        shape = 'Square';
     } else if (bounds_select < 0.8) {
         drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.uniform(200, 300) * RESCALE)
+        shape = 'Circular';
     } else {
         drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 300 * RESCALE)
+        shape = 'Triangle';
     }
 
     let group = new paper.Group();
@@ -189,13 +197,36 @@ function main() {
     }
 
     let lineroughness = fxutils.polydist(0.05, .5, 2);
-    if (fxrand() < 0.1) {
+    let lineroughnessname;
+    if (fxrand() < 0.05) {
         lineroughness = 0;
+        lineroughnessname = 'Smooth';
+    } else {
+        if (lineroughness < 0.2) {
+            lineroughnessname = 'Low';
+        } else if (lineroughness < 0.35) {
+            lineroughnessname = 'Medium';
+        } else {
+            lineroughnessname = 'High';
+        }
     }
     for (let i = 0; i < group.children.length; i++) {
         makeScribble(group.children[i], lineroughness, 8, 0.4, 16);
     }
+
+
+    window.$fxhashFeatures = {
+        "Charges": monopoles.length,
+        "Line Roughness": lineroughnessname,
+        "Paper": scheme.name,
+        "Ink": scheme.inkname,
+        "Crop": shape,
+    }
+
+    paper.view.update();
 }
+
+window.draw = main;
 
 /**
  * Take a path, make it scribbly
@@ -447,28 +478,29 @@ function getColourScheme() {
     let ink_select = fxrand();
     if (bg_select < 0.85) {
         scheme.background = '#FFFAF5';
-        scheme.name = 'white';
+        scheme.name = 'White';
         if (ink_select < 0.9) {
             scheme.ink = '#000000';
             scheme.inkname = 'Black';
         } else {
             scheme.ink = '#002147';
-            scheme.inkname = 'Oxford Blue';
+            scheme.inkname = 'Diamine Oxford Blue';
         }
     } else if (bg_select < 0.97) {
         scheme.background = '#FFF0F0';
-        scheme.name = 'pink';
+        scheme.name = 'Pink';
         if (ink_select < 0.9) {
             scheme.ink = '#000000';
             scheme.inkname = 'Black';
         } else {
             scheme.ink = '#002147';
-            scheme.inkname = 'Oxford Blue';
+            scheme.inkname = 'Diamine Oxford Blue';
         }
     } else {
         scheme.background = '#080808';
         scheme.ink = '#ffffff';
-        scheme.name = 'blackout';
+        scheme.name = 'Blackout';
+        scheme.inkname = 'White';
     }
     return scheme;
 }
@@ -493,7 +525,7 @@ function buildBackground() {
             // ...set a random color.
             let xr = i / raster.width;
             let yr = j / raster.height;
-            let noise = fxutils.uniform(-1, 1) * 0.02 + dhdy(xr, yr);
+            let noise = dhdy(xr, yr);
             let colour = new paper.Color(scheme.background);
             colour = colour.add(noise);
             raster.setPixel(i, j, colour);
