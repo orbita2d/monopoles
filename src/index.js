@@ -44,7 +44,21 @@ function downloadAsJPEG(fileName) {
     link.click();
 }
 
-window.onload = main;
+function setup() {
+    let canvas = buildCanvas();
+    paper.setup(canvas);
+
+    let tool = new paper.Tool();
+    tool.onKeyDown = function (event) {
+        if (event.key == 'down') {
+            downloadAsSVG(document.title + '-' + fxhash)
+        } else if (event.key == 'up') {
+            downloadAsJPEG(document.titlefxhash)
+        }
+    }
+}
+
+window.onload = () => { setup(); main() };
 
 /**
  * Start here
@@ -52,27 +66,9 @@ window.onload = main;
 
 let scheme;
 function main() {
-    // <boilerplate>
     scheme = getColourScheme();
-    let canvas = buildCanvas();
-    paper.setup(canvas);
-    /**
-     * @type {paper.Rectangle}
-     */
     document.body.style.background = scheme.background;
-    var background = new paper.Path.Rectangle(paper.view.bounds);
-    //background.fillColor = scheme.background;
     buildBackground();
-
-    let tool = new paper.Tool();
-    tool.onKeyDown = function (event) {
-        if (event.key == 'down') {
-            downloadAsSVG('literate-carnival-' + fxhash)
-        } else if (event.key == 'up') {
-            downloadAsJPEG('literate-carnival-' + fxhash)
-        }
-    }
-    // <\boilerplate>
 
     let field = new SumField([]);
     const d = 150 * RESCALE;
