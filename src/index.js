@@ -485,13 +485,19 @@ function buildBackground() {
     raster.size = paper.view.size;
     // Perlin nosiegen
     let perlin = new fxutils.perlin.MultiDensityPerlin2D([0, 0, 0, 0, 0, .3, .8, 1.2, .5]);
+    function heightmap(x, y) {
+        return 1E-4 * perlin.perlin(.6 * x, y) + 2E-5 * perlin.perlin(2 * x, 2 * y);
+    }
+    function dhdy(x, y) {
+        const eps = 1E-6;
+        return (heightmap(x, y + eps) - heightmap(x, y)) / eps;
+    }
     for (let i = 0; i < raster.width; i++) {
         for (let j = 0; j < raster.height; j++) {
             // ...set a random color.
             let xr = i / raster.width;
             let yr = j / raster.height;
-            const eps = 1E-6;
-            let noise = (fxutils.uniform(-1, 1) * 0.02 + 1E-4 * (perlin.perlin(.6 * xr, yr + eps) - perlin.perlin(.6 * xr, yr)) / eps);
+            let noise = fxutils.uniform(-1, 1) * 0.02 + dhdy(xr, yr);
             let colour = new paper.Color(scheme.background);
             colour = colour.add(noise);
             raster.setPixel(i, j, colour);
