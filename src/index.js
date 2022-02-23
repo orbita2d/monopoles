@@ -514,7 +514,7 @@ function buildBackground() {
     // Perlin nosiegen
     let perlin = new fxutils.perlin.MultiDensityPerlin2D([0, 0, 0, 0, 0, .3, .8, 1.2, .5]);
     function heightmap(x, y) {
-        return 1E-4 * perlin.perlin(.6 * x, y) + 2E-5 * perlin.perlin(2 * x, 2 * y);
+        return 1E-4 * perlin.perlin(.6 * x, y) + 1E-5 * perlin.perlin(2 * x, 2 * y);
     }
     function dhdy(x, y) {
         const eps = 1E-6;
