@@ -1,2 +1,3 @@
 # monopoles
-![literate-carnival-ooSaVK4y5JN98qUWWmbfi35A9izAD4qsoYmzW5kp2fQdTk4rsxD](https://user-images.githubusercontent.com/51802274/152024306-172dff68-6e72-4a0a-a4b7-46f5692ea1e1.png)
+
+![monopoles-ooZ85zfGvj6Y5V8nPq6CrvrzEq85LyeVRhu1Svjw5zySLzkQ9gQ-2400px](https://user-images.githubusercontent.com/51802274/155391408-55b0ed9f-868c-43a1-85af-da7816c34193.png)
