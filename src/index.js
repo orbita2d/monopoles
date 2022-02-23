@@ -22,7 +22,6 @@ function resizeCanvas() {
     const document_height = document.documentElement.clientHeight;
     let size = Math.min(document_width, document_height) * 1;
     let canvas = document.getElementById('myCanvas');
-    canvas.id = "myCanvas";
     canvas.width = size;
     canvas.height = size;
     canvas.style.left = Math.floor(.5 * (document_width - size)) + 'px'
@@ -93,7 +92,7 @@ function main() {
     const d = 150 * RESCALE;
     let n_select = fxrand();
     let n_charges = 1;
-    if (n_select < 1.02) {
+    if (n_select < 0.02) {
         n_charges = 1;
     } else if (n_select < 0.15) {
         n_charges = 2;
@@ -496,12 +495,12 @@ class ColourScheme {
 function getColourScheme() {
     let scheme = new ColourScheme();
     let bg_select = fxrand();
-    if (bg_select < 0.080) {
+    if (bg_select < 0.80) {
         scheme.background = '#FFFAF5';
         scheme.name = 'White';
         setDarkInk(scheme)
     } else if (bg_select < 0.95) {
-        scheme.background = '#fff7f3';
+        scheme.background = '#fff3f0';
         scheme.name = 'Pink';
         setDarkInk(scheme)
     } else {
