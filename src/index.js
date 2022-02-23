@@ -119,7 +119,7 @@ function main() {
 
         let thing = new paper.Path.Circle(monopoles[i].origin, 5 * RESCALE)
         thing.strokeColor = scheme.ink;
-        thing.strokeWidth = 1.2 * RESCALE
+        thing.strokeWidth = scheme.nib * RESCALE
         makeScribble(thing)
     }
     let a = .1 * paper.view.bounds.width;
@@ -146,8 +146,9 @@ function main() {
     }
 
     let group = new paper.Group();
-    let uniform_density = fxrand() < 0.5;
-    let density = fxutils.uniform(0.75, 1.5);
+    let uniform_density = fxrand() < 0.25;
+    let density = fxutils.uniform(1.0, 1.6);
+    scheme.nib = 1.4 / density;
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
@@ -167,6 +168,7 @@ function main() {
             let line = new Flowline(q.add(origin), field);
             line.count = 1000;
             line.alpha = 1 * direction;
+            line.strokeWidth = scheme.nib;
             line.fill(bounds)
             line.draw(group, drawbounds);
         }
@@ -191,7 +193,7 @@ function main() {
             let line = new Flowline(q, field);
             line.count = 1000;
             line.alpha = 1 * direction;
-            line.strokeWidth = 1.2;
+            line.strokeWidth = scheme.nib;
             line.fill(bounds)
             line.draw(group, drawbounds);
         }
@@ -208,7 +210,7 @@ function main() {
                 let line = new Flowline(q, field);
                 line.count = 1000;
                 line.alpha = 1;
-                line.strokeWidth = 1.2;
+                line.strokeWidth = scheme.nib;
                 line.fillBoth(bounds)
                 line.draw(group, drawbounds);
             }
@@ -217,22 +219,26 @@ function main() {
 
     let lineroughness = fxutils.polydist(0.05, .5, 2);
     let lineroughnessname;
-    if (fxrand() < 0.05) {
-        lineroughness = 0;
-        lineroughnessname = 'Smooth';
+    if (lineroughness < 0.2) {
+        lineroughnessname = 'Low';
+    } else if (lineroughness < 0.35) {
+        lineroughnessname = 'Medium';
     } else {
-        if (lineroughness < 0.2) {
-            lineroughnessname = 'Low';
-        } else if (lineroughness < 0.35) {
-            lineroughnessname = 'Medium';
-        } else {
-            lineroughnessname = 'High';
-        }
+        lineroughnessname = 'High';
     }
+
     for (let i = 0; i < group.children.length; i++) {
         makeScribble(group.children[i], lineroughness, 8, 0.4, 16);
     }
 
+    let density_name;
+    if (density < 1.2) {
+        density_name = 'Low';
+    } else if (density < 1.4) {
+        density_name = 'Medium';
+    } else {
+        density_name = 'High';
+    }
 
     window.$fxhashFeatures = {
         "Charges": monopoles.length,
@@ -240,6 +246,8 @@ function main() {
         "Paper": scheme.name,
         "Ink": scheme.inkname,
         "Crop": shape,
+        "Uniform Density": uniform_density,
+        "Density Scale": density_name,
     }
 
     paper.view.update();
@@ -489,6 +497,7 @@ class ColourScheme {
         this.ink = '#000000';
         this.name = 'white';
         this.inkname = 'black';
+        this.nib = 1.2;
     }
 }
 
