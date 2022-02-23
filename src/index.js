@@ -148,7 +148,7 @@ function main() {
     let group = new paper.Group();
     let uniform_density = fxrand() < 0.25;
     let density = fxutils.uniform(1.0, 1.6);
-    scheme.nib = 1.4 / density;
+    scheme.nib = 1.5 / density;
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
@@ -537,12 +537,9 @@ function setLightInk(scheme) {
  */
 function setDarkInk(scheme) {
     let ink_select = fxrand();
-    if (ink_select < 0.8) {
+    if (ink_select < 0.85) {
         scheme.ink = '#000000';
         scheme.inkname = 'India Ink';
-    } else if (ink_select < 0.9) {
-        scheme.ink = '#513a26'
-        scheme.inkname = 'Walnut';
     } else {
         scheme.ink = '#002147';
         scheme.inkname = 'Diamine Oxford Blue';
