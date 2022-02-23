@@ -17,6 +17,21 @@ function buildCanvas() {
     return canvas;
 }
 
+function resizeCanvas() {
+    const document_width = document.documentElement.clientWidth;
+    const document_height = document.documentElement.clientHeight;
+    let size = Math.min(document_width, document_height) * 1;
+    let canvas = document.getElementById('myCanvas');
+    canvas.id = "myCanvas";
+    canvas.width = size;
+    canvas.height = size;
+    canvas.style.left = Math.floor(.5 * (document_width - size)) + 'px'
+    canvas.style.right = Math.floor(.5 * (document_height - size)) + 'px'
+    RESCALE = size / 600;
+    paper.setup(canvas);
+}
+window.resizeCanvas = resizeCanvas;
+
 function downloadAsSVG(fileName) {
 
     if (!fileName) {
@@ -78,7 +93,9 @@ function main() {
     const d = 150 * RESCALE;
     let n_select = fxrand();
     let n_charges = 1;
-    if (n_select < 0.1) {
+    if (n_select < 1.02) {
+        n_charges = 1;
+    } else if (n_select < 0.15) {
         n_charges = 2;
     } else if (n_select < 0.7) {
         n_charges = 3;
@@ -87,7 +104,10 @@ function main() {
     }
     let monopoles = []
     for (let i = 0; i < n_charges; i++) {
-        let x = -d / 2 + d * i / (n_charges - 1);
+        let x = 0;
+        if (n_charges > 1) {
+            x = -d / 2 + d * i / (n_charges - 1);
+        }
         let q = fxutils.uniform(-1, 1)
         let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, fxutils.uniform(-d, d))));
         monopoles.push(p0);
@@ -226,6 +246,7 @@ function main() {
     paper.view.update();
 }
 
+window.setup = setup;
 window.draw = main;
 
 /**
@@ -475,34 +496,49 @@ class ColourScheme {
 function getColourScheme() {
     let scheme = new ColourScheme();
     let bg_select = fxrand();
-    let ink_select = fxrand();
-    if (bg_select < 0.85) {
+    if (bg_select < 0.080) {
         scheme.background = '#FFFAF5';
         scheme.name = 'White';
-        if (ink_select < 0.9) {
-            scheme.ink = '#000000';
-            scheme.inkname = 'Black';
-        } else {
-            scheme.ink = '#002147';
-            scheme.inkname = 'Diamine Oxford Blue';
-        }
-    } else if (bg_select < 0.97) {
-        scheme.background = '#FFF0F0';
+        setDarkInk(scheme)
+    } else if (bg_select < 0.95) {
+        scheme.background = '#fff7f3';
         scheme.name = 'Pink';
-        if (ink_select < 0.9) {
-            scheme.ink = '#000000';
-            scheme.inkname = 'Black';
-        } else {
-            scheme.ink = '#002147';
-            scheme.inkname = 'Diamine Oxford Blue';
-        }
+        setDarkInk(scheme)
     } else {
         scheme.background = '#080808';
-        scheme.ink = '#ffffff';
         scheme.name = 'Blackout';
         scheme.inkname = 'White';
+        setLightInk(scheme)
     }
     return scheme;
+}
+
+/**
+ * 
+ * @param {ColourScheme} scheme 
+ */
+function setLightInk(scheme) {
+    let ink_select = fxrand(); // Just to make the call so consistent with previous.
+    scheme.ink = '#ffffff';
+    scheme.inkname = 'Bleedproof White';
+}
+
+/**
+ * 
+ * @param {ColourScheme} scheme 
+ */
+function setDarkInk(scheme) {
+    let ink_select = fxrand();
+    if (ink_select < 0.8) {
+        scheme.ink = '#000000';
+        scheme.inkname = 'India Ink';
+    } else if (ink_select < 0.9) {
+        scheme.ink = '#513a26'
+        scheme.inkname = 'Walnut';
+    } else {
+        scheme.ink = '#002147';
+        scheme.inkname = 'Diamine Oxford Blue';
+    }
 }
 
 function buildBackground() {
