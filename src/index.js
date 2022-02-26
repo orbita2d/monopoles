@@ -88,6 +88,9 @@ function main() {
     document.body.style.background = scheme.background;
     buildBackground();
 
+    let density = fxutils.uniform(1.0, 1.6);
+    scheme.nib = 1.5 / density;
+
     let field = new SumField([]);
     const d = 150 * RESCALE;
     let n_select = fxrand();
@@ -108,6 +111,9 @@ function main() {
             x = -d / 2 + d * i / (n_charges - 1);
         }
         let q = fxutils.uniform(-1, 1)
+        if (Math.abs(q) < 0.1) {
+            q += 0.1 * Math.sign(q);
+        }
         let p0 = new MonopoleField(q, paper.view.bounds.center.add(new paper.Point(x, fxutils.uniform(-d, d))));
         monopoles.push(p0);
     }
@@ -122,7 +128,7 @@ function main() {
         thing.strokeWidth = scheme.nib * RESCALE
         makeScribble(thing)
     }
-    let a = .1 * paper.view.bounds.width;
+    let a = .07 * paper.view.bounds.width;
     let bounds = new paper.Path.Rectangle(-a, -a, paper.view.bounds.width + 2 * a, paper.view.bounds.height + 2 * a)
     let index = bounds.index;
     let parent = bounds.parent;
@@ -133,22 +139,30 @@ function main() {
     let bounds_select = fxrand();
     let drawbounds;
     let shape = '';
+    let size = fxutils.polydist(0, 1, .5);
+    let sizename;
+    if (size < .2) {
+        sizename = 'Tiny';
+    } else if (size < .4) {
+        sizename = 'Small';
+    } else if (size < .7) {
+        sizename = 'Medium';
+    } else {
+        sizename = 'Large';
+    }
     if (bounds_select < 0.5) {
-        let b = fxutils.uniform(0, .1) * paper.view.bounds.width;
-        drawbounds = new paper.Path.Rectangle(b, b, paper.view.bounds.width - 2 * b, paper.view.bounds.height - 2 * b)
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 4, fxutils.interp1d(150, 300, size) * 1.41421356 * RESCALE)
         shape = 'Square';
     } else if (bounds_select < 0.8) {
-        drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.uniform(200, 300) * RESCALE)
+        drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.interp1d(150, 300, size) * RESCALE)
         shape = 'Circular';
     } else {
-        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, 300 * RESCALE)
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, fxutils.interp1d(180, 300, size) * RESCALE)
         shape = 'Triangle';
     }
 
     let group = new paper.Group();
     let uniform_density = fxrand() < 0.25;
-    let density = fxutils.uniform(1.0, 1.6);
-    scheme.nib = 1.5 / density;
     for (let i = 0; i < monopoles.length; i++) {
         let direction = 1;
         if (monopoles[i].charge < 0) {
@@ -162,9 +176,6 @@ function main() {
         for (let theta = 0; theta < 2 * Math.PI; theta += dtheta) {
             const r = 6 * RESCALE;
             let q = new paper.Point(r * Math.cos(theta), r * Math.sin(theta))
-            if (group.hitTest(q, { tolerance: 1. * RESCALE, curves: true })) {
-                continue;
-            }
             let line = new Flowline(q.add(origin), field);
             line.count = 1000;
             line.alpha = 1 * direction;
@@ -204,9 +215,7 @@ function main() {
         let y = fxutils.uniform(drawbounds.bounds.top, drawbounds.bounds.bottom);
         let q = new paper.Point(x, y);
         if (drawbounds.contains(q)) {
-            if (group.hitTest(q, { tolerance: 20 * RESCALE, curves: true })) {
-                continue;
-            } else {
+            if (!group.hitTest(q, { tolerance: 20 * RESCALE, curves: true })) {
                 let line = new Flowline(q, field);
                 line.count = 1000;
                 line.alpha = 1;
@@ -248,6 +257,7 @@ function main() {
         "Crop": shape,
         "Uniform Density": uniform_density,
         "Density Scale": density_name,
+        "Size": sizename,
     }
 
     paper.view.update();
@@ -515,7 +525,6 @@ function getColourScheme() {
     } else {
         scheme.background = '#080808';
         scheme.name = 'Blackout';
-        scheme.inkname = 'White';
         setLightInk(scheme)
     }
     return scheme;
@@ -537,9 +546,12 @@ function setLightInk(scheme) {
  */
 function setDarkInk(scheme) {
     let ink_select = fxrand();
-    if (ink_select < 0.85) {
+    if (ink_select < 0.8) {
         scheme.ink = '#000000';
         scheme.inkname = 'India Ink';
+    } else if (ink_select < 0.9) {
+        scheme.ink = '#473321f0'
+        scheme.inkname = 'Walnut';
     } else {
         scheme.ink = '#002147';
         scheme.inkname = 'Diamine Oxford Blue';
