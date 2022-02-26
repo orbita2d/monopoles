@@ -128,7 +128,7 @@ function main() {
         thing.strokeWidth = scheme.nib * RESCALE
         makeScribble(thing)
     }
-    let a = .07 * paper.view.bounds.width;
+    let a = .02 * paper.view.bounds.width;
     let bounds = new paper.Path.Rectangle(-a, -a, paper.view.bounds.width + 2 * a, paper.view.bounds.height + 2 * a)
     let index = bounds.index;
     let parent = bounds.parent;
@@ -139,7 +139,7 @@ function main() {
     let bounds_select = fxrand();
     let drawbounds;
     let shape = '';
-    let size = fxutils.polydist(0, 1, .5);
+    let size = fxutils.polydist(0, 1, .65);
     let sizename;
     if (size < .2) {
         sizename = 'Tiny';
@@ -151,16 +151,25 @@ function main() {
         sizename = 'Large';
     }
     if (bounds_select < 0.5) {
-        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 4, fxutils.interp1d(150, 300, size) * 1.41421356 * RESCALE)
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 4, fxutils.interp1d(120, 300, size) * 1.41421356 * RESCALE)
         shape = 'Square';
     } else if (bounds_select < 0.8) {
-        drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.interp1d(150, 300, size) * RESCALE)
+        drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.interp1d(140, 300, size) * RESCALE)
         shape = 'Circular';
     } else {
-        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, fxutils.interp1d(180, 300, size) * RESCALE)
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, fxutils.interp1d(140, 300, size) * RESCALE)
         shape = 'Triangle';
     }
-
+    let loopback = fxrand() < 0.5;
+    let escape_prob = fxutils.uniform(0.01, 0.1);
+    let escape_name;
+    if (escape_prob < 0.04) {
+        escape_name = 'Low';
+    } else if (escape_prob < 0.07) {
+        escape_name = 'Medium';
+    } else {
+        escape_name = 'High';
+    }
     let group = new paper.Group();
     let uniform_density = fxrand() < 0.25;
     for (let i = 0; i < monopoles.length; i++) {
@@ -181,7 +190,7 @@ function main() {
             line.alpha = 1 * direction;
             line.strokeWidth = scheme.nib;
             line.fill(bounds)
-            line.draw(group, drawbounds);
+            line.draw(group, drawbounds, loopback, escape_prob);
         }
     }
     for (let i = 0; i < monopoles.length; i++) {
@@ -206,7 +215,7 @@ function main() {
             line.alpha = 1 * direction;
             line.strokeWidth = scheme.nib;
             line.fill(bounds)
-            line.draw(group, drawbounds);
+            line.draw(group, drawbounds, loopback, escape_prob);
         }
     }
 
@@ -221,7 +230,7 @@ function main() {
                 line.alpha = 1;
                 line.strokeWidth = scheme.nib;
                 line.fillBoth(bounds)
-                line.draw(group, drawbounds);
+                line.draw(group, drawbounds, loopback, escape_prob);
             }
         }
     }
@@ -258,6 +267,7 @@ function main() {
         "Uniform Density": uniform_density,
         "Density Scale": density_name,
         "Size": sizename,
+        "Containment": escape_name,
     }
 
     paper.view.update();
@@ -465,14 +475,14 @@ class Flowline {
      * 
      * @param {paper.Group} group 
      */
-    draw(group, bounds) {
+    draw(group, bounds, loopback, escape_prob) {
         let path;
         path = new paper.Path()
         path.strokeColor = scheme.ink;
         path.strokeWidth = this.strokeWidth * RESCALE;
         path.remove();
         group.addChild(path);
-        let loop = bounds.contains(this.segments[0]) & bounds.contains(this.segments[this.segments.length - 1]);
+        let loop = loopback & bounds.contains(this.segments[0]) & bounds.contains(this.segments[this.segments.length - 1]);
         let drawing = true;
         for (let i = 0; i < this.segments.length; i++) {
             /**
@@ -488,10 +498,17 @@ class Flowline {
                 path.strokeWidth = this.strokeWidth * RESCALE;
                 path.remove();
                 group.addChild(path);
+            } else if (!drawing & paper.view.bounds.contains(query) & loop) {
+                drawing = true;
+                path = new paper.Path()
+                path.strokeColor = scheme.ink;
+                path.strokeWidth = this.strokeWidth * RESCALE;
+                path.remove();
+                group.addChild(path);
             } else if (!paper.view.bounds.contains(query)) {
                 drawing = false;
             } else if (drawing) {
-                if ((fxrand() < .05) & !loop) {
+                if ((fxrand() < escape_prob) & !loop) {
                     drawing = false;
                 } else {
                     path.add(query);
@@ -551,7 +568,7 @@ function setDarkInk(scheme) {
         scheme.inkname = 'India Ink';
     } else if (ink_select < 0.9) {
         scheme.ink = '#473321f0'
-        scheme.inkname = 'Walnut';
+        scheme.inkname = 'Walnut Ink';
     } else {
         scheme.ink = '#002147';
         scheme.inkname = 'Diamine Oxford Blue';
