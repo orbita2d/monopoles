@@ -69,9 +69,25 @@ function setup() {
         if (event.key == 'down') {
             downloadAsSVG()
         } else if (event.key == 'up') {
-            downloadAsJPEG()
+            downloadSize(2400)
         }
     }
+}
+
+function downloadSize(size) {
+    let canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    paper.setup(canvas);
+    main()
+    let filename = document.title + '-' + fxhash + '-' + size + 'px';
+    var url = canvas.toDataURL()
+
+    var link = document.createElement("a");
+    link.download = filename;
+    link.href = url;
+    link.click();
+    canvas.remove();
 }
 
 window.onload = () => { setup(); main() };
@@ -83,7 +99,10 @@ window.onload = () => { setup(); main() };
 let scheme;
 function main() {
     paper.project.activeLayer.removeChildren();
+    // Initialise the PRNG
+    fxrand = fxutils.buildFXRAND(fxhash);
     console.log(fxhash);
+    RESCALE = paper.view.bounds.width / 600;
     scheme = getColourScheme();
     document.body.style.background = scheme.background;
     buildBackground();
