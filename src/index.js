@@ -121,7 +121,9 @@ function main() {
     exclusion.remove();
     for (let i = 0; i < monopoles.length; i++) {
         field.append(monopoles[i]);
-        exclusion = exclusion.unite(new paper.Path.Circle(monopoles[i].origin, 6 * RESCALE), { insert: false });
+        let temp = new paper.Path.Circle(monopoles[i].origin, 6 * RESCALE);
+        temp.remove();
+        exclusion = exclusion.unite(temp, { insert: false });
 
         let thing = new paper.Path.Circle(monopoles[i].origin, 5 * RESCALE)
         thing.strokeColor = scheme.ink;
@@ -130,11 +132,8 @@ function main() {
     }
     let a = .02 * paper.view.bounds.width;
     let bounds = new paper.Path.Rectangle(-a, -a, paper.view.bounds.width + 2 * a, paper.view.bounds.height + 2 * a)
-    let index = bounds.index;
-    let parent = bounds.parent;
     bounds.remove();
     bounds = bounds.subtract(exclusion, { insert: false });
-    parent.insertChild(index, bounds);
 
     let bounds_select = fxrand();
     let drawbounds;
@@ -160,6 +159,7 @@ function main() {
         drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 3, fxutils.interp1d(140, 300, size) * RESCALE)
         shape = 'Triangle';
     }
+    drawbounds.remove();
     let loopback = fxrand() < 0.5;
     let escape_prob = fxutils.uniform(0.01, 0.1);
     let escape_name;
