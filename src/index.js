@@ -151,7 +151,7 @@ function main() {
         sizename = 'Large';
     }
     if (bounds_select < 0.5) {
-        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 4, fxutils.interp1d(120, 300, size) * 1.41421356 * RESCALE)
+        drawbounds = new paper.Path.RegularPolygon(paper.view.bounds.center, 4, fxutils.interp1d(100, 300, size) * 1.41421356 * RESCALE)
         shape = 'Square';
     } else if (bounds_select < 0.8) {
         drawbounds = new paper.Path.Circle(paper.view.bounds.center, fxutils.interp1d(140, 300, size) * RESCALE)
