@@ -89,6 +89,7 @@ function downloadSize(size) {
     link.click();
     canvas.remove();
 }
+window.downloadSize = downloadSize;
 
 window.onload = () => { setup(); main() };
 
