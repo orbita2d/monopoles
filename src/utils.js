@@ -287,7 +287,7 @@ export let fxutils = {
      */
     buildFXRAND(fxhash) {
         let alphabet = "123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
-        let b58dec = (str) => str.split('').reduce((p, c, i) => p + alphabet.indexOf(c) * (Math.pow(alphabet.length, str.length - i - 1)), 0)
+        let b58dec = (str) => str.split('').reduce((p, c, i) => p + alphabet.indexOf(c) * (Number(58n ** BigInt(str.length - i - 1))), 0)
         let fxhashTrunc = fxhash.slice(2)
         let regex = new RegExp(".{" + ((fxhash.length / 4) | 0) + "}", 'g')
         let hashes = fxhashTrunc.match(regex).map(h => b58dec(h))
